@@ -81,6 +81,14 @@ async def main():
         await pg.wait_for_timeout(80); ok.append(('réglage eau +0,3',await pg.locator('#r_baignadeH').text_content()=='3,5\u00a0m' and await pg.evaluate("()=>document.querySelector('.heures').textContent")!=t))
         for i,(a,z) in enumerate(((5,'5\u00a0nds'),(6,'18\u00a0nds'))):
             await pg.locator('#reglages .regl').nth(a).locator('button').nth(1).click(); ok.append((f'réglage vent {i}',await pg.locator('#reglages output').nth(a).text_content()==z))
+        await pg.click('#view-set .js-close'); await pg.click('[data-act=voile] >> nth=0'); h30=await pg.evaluate("()=>document.querySelector('.heures').textContent")
+        ok.append(('dérive 30 cm = 3,4 m',await pg.evaluate("()=>derive()===30&&cfg.voile.hmin===3.4")))
+        await pg.click('.js-derive'); await pg.click('[data-cm="100"]'); await pg.click('#feuille [data-dv="5"]'); await pg.wait_for_timeout(80)
+        ok.append(('dérive 1 m 05 = 4,15 m, créneau raccourci',await pg.evaluate("()=>cfg.voile.hmin===4.15") and await pg.evaluate("()=>document.querySelector('.heures').textContent")!=h30))
+        await pg.click('[data-nom=Laser]'); await pg.wait_for_timeout(80); ok.append(('Laser = 80 cm = 3,9 m, rappelé sur l’accueil',await pg.evaluate("()=>cfg.voile.hmin===3.9&&document.querySelector('.js-derive').textContent==='Laser 80\u00a0cm'")))
+        if shots: await pg.screenshot(path=f'{shots}/derive.png')
+        await pg.click('[data-cm="100"]'); await pg.click('#feuille [data-dv="5"]')
+        await pg.click('#dvOk'); ok.append(('panneau dérive refermé',not await pg.locator('#feuille').is_visible())); await pg.click('#openSet'); ok.append(('dérive reprise dans les réglages',await pg.locator('#r_derive').text_content()=='105\u00a0cm'))
         await pg.click('[data-theme-choice=dark]'); await pg.reload(); await pg.wait_for_timeout(500)
         ok.append(('réglages et thème mémorisés',await pg.evaluate("()=>document.documentElement.dataset.theme==='dark'&&cfg.baignade.hmin===3.5"))); 
         await pg.click('#openSet'); await pg.click('[data-lire=infoCalcul]'); await pg.locator('#view-method .js-close').click(); ok.append(('Infos revient aux réglages',await pg.locator('#view-set').is_visible()))
